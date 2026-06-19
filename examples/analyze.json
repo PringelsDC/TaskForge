@@ -1,0 +1,48 @@
+{
+  "id": "project-analyze",
+  "name": "Project Analyzer",
+  "description": "Analyze all source files in src/ and write a report",
+  "steps": [
+    {
+      "type": "shell",
+      "description": "Count JS files",
+      "payload": {
+        "command": "node -e \"const fs=require('fs');const f=fs.readdirSync('src').filter(x=>x.endsWith('.js'));console.log(f.length)\""
+      }
+    },
+    {
+      "type": "shell",
+      "description": "List JS files",
+      "payload": {
+        "command": "node -e \"const fs=require('fs');fs.readdirSync('src').filter(x=>x.endsWith('.js')).forEach(f=>console.log('  src/'+f))\""
+      }
+    },
+    {
+      "type": "shell",
+      "description": "Count lines of code",
+      "payload": {
+        "command": "node -e \"const fs=require('fs');const f=fs.readdirSync('src').filter(x=>x.endsWith('.js'));let n=0;f.forEach(x=>{n+=fs.readFileSync('src/'+x,'utf-8').split(String.fromCharCode(10)).filter(Boolean).length});console.log(n)\""
+      }
+    },
+    {
+      "type": "shell",
+      "description": "Calculate total file size",
+      "payload": {
+        "command": "node -e \"const fs=require('fs');const f=fs.readdirSync('src').filter(x=>x.endsWith('.js'));let s=0;f.forEach(x=>s+=fs.statSync('src/'+x).size);console.log(s)\""
+      }
+    },
+    {
+      "type": "write_file",
+      "description": "Write analysis report",
+      "payload": {
+        "path": "./examples/report.txt",
+        "content": "Project Analysis Report\n=======================\nGenerated: {{ steps.3.output }} bytes across {{ steps.0.output }} source files\n\nSource files:\n{{ steps.1.output }}\n\nTotal non-empty lines of code: {{ steps.2.output }}\nTotal file size: {{ steps.3.output }} bytes\n"
+      }
+    },
+    {
+      "type": "print",
+      "description": "Notify completion",
+      "payload": { "message": "Report saved to examples/report.txt" }
+    }
+  ]
+}

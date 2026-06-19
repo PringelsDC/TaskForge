@@ -1,0 +1,19 @@
+{
+  "id": "delay-demo",
+  "name": "Delay Demo",
+  "description": "Demonstrate the delay step type",
+  "steps": [
+    {
+      "type": "print",
+      "payload": { "message": "Waiting 2 seconds..." }
+    },
+    {
+      "type": "delay",
+      "payload": { "seconds": 2 }
+    },
+    {
+      "type": "print",
+      "payload": { "message": "Done waiting!" }
+    }
+  ]
+}

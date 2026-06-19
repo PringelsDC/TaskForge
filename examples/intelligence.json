@@ -1,0 +1,86 @@
+{
+  "id": "project-intelligence",
+  "name": "Project Intelligence Report",
+  "description": "Full project analysis using all TaskForge step types: shell, print, delay, transform_text, write_file, read_file, template references",
+  "steps": [
+    {
+      "type": "print",
+      "description": "Display welcome banner",
+      "payload": {
+        "message": "TaskForge Project Intelligence Report\n====================================\nAnalyzing project structure..."
+      }
+    },
+    {
+      "type": "shell",
+      "description": "Count files by extension",
+      "payload": {
+        "command": "node -e \"const fs=require('fs');const files=fs.readdirSync('src');const ext={};files.forEach(f=>{const e=f.split('.').pop();ext[e]=(ext[e]||0)+1});Object.entries(ext).sort((a,b)=>b[1]-a[1]).forEach(([k,v])=>console.log('  '+k+': '+v+' file(s)'))\""
+      }
+    },
+    {
+      "type": "shell",
+      "description": "Count total lines of code",
+      "payload": {
+        "command": "node -e \"const fs=require('fs');const files=fs.readdirSync('src').filter(f=>f.endsWith('.js'));let total=0;files.forEach(f=>{const c=fs.readFileSync('src/'+f,'utf-8');total+=c.split(String.fromCharCode(10)).length});console.log(total)\""
+      }
+    },
+    {
+      "type": "shell",
+      "description": "Find top 5 largest files",
+      "payload": {
+        "command": "node -e \"const fs=require('fs');let files=fs.readdirSync('src').filter(f=>f.endsWith('.js')).map(f=>{const s=fs.statSync('src/'+f);return{name:f,size:s.size,lines:fs.readFileSync('src/'+f,'utf-8').split(String.fromCharCode(10)).length}});files.sort((a,b)=>b.size-a.size).slice(0,5).forEach(f=>console.log('  '+f.name+' - '+f.size+' b ('+f.lines+' lines)'))\""
+      }
+    },
+    {
+      "type": "shell",
+      "description": "Check git repository status",
+      "payload": {
+        "command": "node -e \"const fs=require('fs');const e=require('child_process').execSync;if(!fs.existsSync('.git')){console.log('Not a git repository - run git init to track');process.exit(0)}try{const c=e('git rev-list --count HEAD',{encoding:'utf-8'}).trim();const l=e('git log -1 --format=%cd --date=short',{encoding:'utf-8'}).trim();const b=e('git rev-parse --abbrev-ref HEAD',{encoding:'utf-8'}).trim();console.log('Branch: '+b+' | Commits: '+c+' | Last commit: '+l)}catch(e2){console.log('Git error: '+e2.message)}\""
+      }
+    },
+    {
+      "type": "shell",
+      "description": "Analyze comment density",
+      "payload": {
+        "command": "node -e \"const fs=require('fs');const files=fs.readdirSync('src').filter(f=>f.endsWith('.js'));let total=0,comments=0;files.forEach(f=>{const c=fs.readFileSync('src/'+f,'utf-8');const lines=c.split(String.fromCharCode(10));total+=lines.length;lines.forEach(l=>{const t=l.trim();if(t.startsWith('//')||t.startsWith('*')||t.startsWith('/*'))comments++})});const pct=total>0?((comments/total)*100).toFixed(1):'0.0';console.log(comments+'/'+total+' lines ('+pct+'%)')\""
+      }
+    },
+    {
+      "type": "shell",
+      "description": "Get formatted timestamp",
+      "payload": {
+        "command": "node -e \"const d=new Date();console.log(d.toISOString().slice(0,10)+' '+d.toTimeString().slice(0,8))\""
+      }
+    },
+    {
+      "type": "delay",
+      "description": "Simulate deep analysis processing",
+      "payload": { "seconds": 1.5 }
+    },
+    {
+      "type": "write_file",
+      "description": "Generate comprehensive report",
+      "payload": {
+        "path": "./examples/report.txt",
+        "content": "╔══════════════════════════════════════════════════╗\n║       TASKFORGE PROJECT INTELLIGENCE REPORT       ║\n╚══════════════════════════════════════════════════╝\n\nGenerated: {{ steps.6.output }}\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nFILES BY TYPE\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n{{ steps.1.output }}\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nCODE STATISTICS\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nTotal lines of code: {{ steps.2.output }}\nComment density:     {{ steps.5.output }}\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nLARGEST FILES\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n{{ steps.3.output }}\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nVERSION CONTROL\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n{{ steps.4.output }}\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nTASKFORGE STEP SUMMARY\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nTotal steps:   12\nStep types:    print, shell (x6), delay,\n               write_file, read_file, print\nRef chaining:  {{ steps.0.success }} (template refs work)\nRef syntax:    {{ steps.N.output }}"
+      }
+    },
+    {
+      "type": "print",
+      "description": "Notify completion",
+      "payload": {
+        "message": "Report saved to: examples/report.txt"
+      }
+    },
+    {
+      "type": "read_file",
+      "description": "Read the generated report back",
+      "payload": { "path": "./examples/report.txt" }
+    },
+    {
+      "type": "print",
+      "description": "Display report content",
+      "payload": { "message": "{{ steps.10.output }}" }
+    }
+  ]
+}

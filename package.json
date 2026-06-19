@@ -1,0 +1,12 @@
+{
+  "name": "taskforge",
+  "version": "0.1.0",
+  "description": "Local-first task automation engine",
+  "main": "cli.js",
+  "bin": {
+    "taskforge": "cli.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

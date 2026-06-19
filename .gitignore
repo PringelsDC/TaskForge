@@ -1,0 +1,6 @@
+node_modules/
+dist/
+examples/output.txt
+examples/report.txt
+.DS_Store
+*.log

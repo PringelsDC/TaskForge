@@ -1,0 +1,33 @@
+{
+  "id": "file-pipeline",
+  "name": "File Pipeline",
+  "description": "Read a file, transform to uppercase, write the result",
+  "steps": [
+    {
+      "type": "print",
+      "payload": { "message": "Starting file pipeline..." }
+    },
+    {
+      "type": "read_file",
+      "payload": { "path": "./examples/input.txt" }
+    },
+    {
+      "type": "transform_text",
+      "payload": {
+        "input": "{{ steps.1.output }}",
+        "operation": "uppercase"
+      }
+    },
+    {
+      "type": "write_file",
+      "payload": {
+        "path": "./examples/output.txt",
+        "content": "{{ steps.2.output }}"
+      }
+    },
+    {
+      "type": "print",
+      "payload": { "message": "Pipeline complete! Output written to ./examples/output.txt" }
+    }
+  ]
+}

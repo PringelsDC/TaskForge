@@ -1,0 +1,38 @@
+{
+  "id": "transform-demo",
+  "name": "Transform Demo",
+  "description": "Demonstrate text transformation operations",
+  "steps": [
+    {
+      "type": "print",
+      "payload": { "message": "=== Transform Demo ===" }
+    },
+    {
+      "type": "transform_text",
+      "description": "Uppercase",
+      "payload": { "input": "hello world", "operation": "uppercase" }
+    },
+    {
+      "type": "print",
+      "payload": { "message": "{{ steps.1.output }}" }
+    },
+    {
+      "type": "transform_text",
+      "description": "Reverse",
+      "payload": { "input": "hello world", "operation": "reverse" }
+    },
+    {
+      "type": "print",
+      "payload": { "message": "{{ steps.3.output }}" }
+    },
+    {
+      "type": "transform_text",
+      "description": "Replace",
+      "payload": { "input": "hello world", "operation": "replace", "old": "world", "new": "TaskForge" }
+    },
+    {
+      "type": "print",
+      "payload": { "message": "{{ steps.5.output }}" }
+    }
+  ]
+}
