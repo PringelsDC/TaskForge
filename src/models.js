@@ -8,6 +8,7 @@ function stepFromDict(d) {
     payload: d.payload || {},
     id: d.id || null,
     description: d.description || null,
+    if: d.if || null,
   };
 }
 

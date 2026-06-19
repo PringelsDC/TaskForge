@@ -80,6 +80,10 @@ function handleShell(payload) {
   }
 }
 
+function handleSetVariable(payload) {
+  return String(payload.value ?? "");
+}
+
 const REGISTRY = {
   print: { handler: handlePrint, sync: true },
   read_file: { handler: handleReadFile, sync: true },
@@ -87,6 +91,7 @@ const REGISTRY = {
   delay: { handler: handleDelay, sync: false },
   transform_text: { handler: handleTransformText, sync: true },
   shell: { handler: handleShell, sync: true },
+  set_variable: { handler: handleSetVariable, sync: true },
 };
 
 module.exports = { REGISTRY };

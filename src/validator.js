@@ -24,7 +24,7 @@ function validateTaskFile(path) {
     throw new ValidationError(`Invalid JSON in task file: ${err.message}`);
   }
 
-  return validateTaskDict(data);
+  return validateTaskDict(data, path);
 }
 
 function validateTaskDict(data) {
@@ -72,6 +72,18 @@ function validateStep(step, index) {
   const payload = step.payload;
   if (payload !== undefined && payload !== null && typeof payload !== "object") {
     throw new ValidationError(`Step ${index}: 'payload' must be a JSON object`);
+  }
+
+  // Validate optional 'if' field
+  if (step.if !== undefined && step.if !== null && typeof step.if !== "string") {
+    throw new ValidationError(`Step ${index}: 'if' must be a string`);
+  }
+
+  // validate set_variable payload
+  if (stepType === "set_variable") {
+    if (!payload || typeof payload.name !== "string" || !payload.name) {
+      throw new ValidationError(`Step ${index}: set_variable requires payload.name (string)`);
+    }
   }
 }
 

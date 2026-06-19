@@ -2,6 +2,7 @@ const { nowISO, taskFromDict } = require("./models");
 const { resolvePayload } = require("./resolver");
 const { REGISTRY } = require("./steps");
 const { validateTaskFile } = require("./validator");
+const { evaluateIf } = require("./expr");
 
 async function executeTaskFile(path, log) {
   const data = validateTaskFile(path);
@@ -15,6 +16,7 @@ async function executeTask(task, log) {
   log.debug(`Task has ${task.steps.length} step(s)`);
 
   const stepResults = [];
+  const variables = {};
   let overallSuccess = true;
 
   for (let i = 0; i < task.steps.length; i++) {
@@ -22,8 +24,27 @@ async function executeTask(task, log) {
     const label = step.description || `${step.type}#${i}`;
     log.info(`  Step ${i}: ${label}`);
 
+    // Evaluate condition (if present)
+    if (step.if) {
+      const resolvedIf = resolvePayload({ _: step.if }, stepResults, variables);
+      const cond = resolvedIf._;
+      log.debug(`  if "${step.if}" → resolved "${cond}"`);
+      if (!evaluateIf(cond)) {
+        log.info(`  → skipped (condition not met)`);
+        stepResults.push({
+          stepId: step.id || `${step.type}#${i}`,
+          stepType: step.type,
+          success: true,
+          skipped: true,
+          output: null,
+          durationMs: 0,
+        });
+        continue;
+      }
+    }
+
     try {
-      const resolved = resolvePayload(step.payload, stepResults);
+      const resolved = resolvePayload(step.payload, stepResults, variables);
       log.debug(`  Resolved payload: ${JSON.stringify(resolved)}`);
 
       const entry = REGISTRY[step.type];
@@ -37,6 +58,12 @@ async function executeTask(task, log) {
       }
 
       const elapsed = Date.now() - start;
+
+      // Update variables if this is a set_variable step
+      if (step.type === "set_variable") {
+        variables[resolved.name] = output;
+        log.debug(`  Variable set: ${resolved.name} = "${output}"`);
+      }
 
       stepResults.push({
         stepId: step.id || `${step.type}#${i}`,

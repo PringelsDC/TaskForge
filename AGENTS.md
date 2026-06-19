@@ -51,9 +51,13 @@ node cli.js --verbose / -v     Enable debug logging
 
 ## Architecture
 
-`cli.js` → `validator.js` (JSON schema check) → `engine.js` (step loop) → `resolver.js` (resolve `{{ steps.N.output }}` refs) → `steps.js` (handler dispatch)
+`cli.js` → `validator.js` (JSON schema check) → `engine.js` (step loop) → `resolver.js` (resolve `{{ steps.N.output }}` and `{{ var.name }}` refs) → `expr.js` (evaluate `if` conditions) → `steps.js` (handler dispatch)
 
-Each step's payload is template-resolved before execution. References use `{{ steps.<index>.output }}`.
+Each step's payload is template-resolved before execution. References use `{{ steps.<index>.output }}` (previous step outputs) or `{{ var.<name> }}` (named variables).
+
+Steps support an optional `if` field — a boolean expression evaluated after template resolution. If false, the step is skipped. Operators: `==`, `!=`, `>`, `<`, `>=`, `<=`, `&&`, `||`, `!`. String values must be single-quoted.
+
+Variables are set via `set_variable` steps with `{ name, value }` and persist for the task duration.
 
 ## Step types
 
@@ -65,6 +69,7 @@ Each step's payload is template-resolved before execution. References use `{{ st
 | `delay` | `{seconds}` | Sleep N seconds |
 | `transform_text` | `{input, operation, ...}` | Operations: uppercase, lowercase, trim, reverse, replace, concat, substring |
 | `shell` | `{command, cwd?}` | Run a shell command, returns stdout |
+| `set_variable` | `{name, value}` | Set a task-scoped variable, value is template-resolved |
 
 ## Adding a step type
 

@@ -49,6 +49,57 @@ module.exports = {
   ]
 }
 `,
+  "conditional.json": `{
+  "id": "conditional-demo",
+  "name": "Conditional Deployment Pipeline",
+  "description": "Demonstrates variables (set_variable) and conditional execution (if) with branching logic",
+  "steps": [
+    {
+      "type": "set_variable",
+      "description": "Set target environment",
+      "payload": { "name": "env", "value": "staging" }
+    },
+    {
+      "type": "print",
+      "description": "Announce deployment target",
+      "payload": { "message": "Deploying to {{ var.env }}..." }
+    },
+    {
+      "type": "set_variable",
+      "description": "Set build timestamp",
+      "payload": { "name": "timestamp", "value": "{{ steps.1.output }}" }
+    },
+    {
+      "type": "print",
+      "description": "Production branch",
+      "if": "{{ var.env }} == 'production'",
+      "payload": { "message": "Running production smoke tests..." }
+    },
+    {
+      "type": "delay",
+      "description": "Simulate extra production checks",
+      "if": "{{ var.env }} == 'production'",
+      "payload": { "seconds": 2 }
+    },
+    {
+      "type": "print",
+      "description": "Non-production branch",
+      "if": "{{ var.env }} != 'production'",
+      "payload": { "message": "Quick deploy to {{ var.env }} (no extended checks)" }
+    },
+    {
+      "type": "set_variable",
+      "description": "Set result variable",
+      "payload": { "name": "result", "value": "deployed to {{ var.env }} at {{ var.timestamp }}" }
+    },
+    {
+      "type": "print",
+      "description": "Show final result",
+      "payload": { "message": "Result: {{ var.result }}" }
+    }
+  ]
+}
+`,
   "delay.json": `{
   "id": "delay-demo",
   "name": "Delay Demo",
